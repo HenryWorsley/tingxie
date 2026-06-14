@@ -2,839 +2,571 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
-    <title>汉字听写小助手 - 小学四年级专用</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>📚 汉字听写大闯关 · 鸿蒙适配版</title>
     <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
+        :root {
+            --bg: #fffaf5; --card: #ffffff; --primary: #ff7b5c; --accent: #ffb84d;
+            --success: #5cb85c; --danger: #e8736a; --text: #4a3728; --text2: #8b7355;
+            --shadow: 0 8px 28px rgba(160,120,80,0.15);
+            --radius: 22px; --radius-sm: 14px;
+            --font: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
         }
-
+        * { margin:0; padding:0; box-sizing:border-box; }
         body {
-            font-family: system-ui, 'Segoe UI', 'Noto Sans CJK SC', Roboto, 'Helvetica Neue', sans-serif;
-            background: #f0f7ff;
-            margin: 0;
-            padding: 16px;
-            padding-bottom: 32px;
-            color: #1e2a3e;
+            font-family: var(--font);
+            background: radial-gradient(circle at 20% 20%, #fff3e8, #fff8f2 60%, #fef5ec);
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 12px; -webkit-tap-highlight-color: transparent; user-select: none;
         }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
+        .app { width:100%; max-width:620px; background:var(--card); border-radius:28px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px; padding:18px 14px 22px; }
+        .header { display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg,#fff7e6,#fff0db); border-radius:40px; padding:8px 16px; margin-bottom:4px; }
+        .header .logo { font-size:28px; }
+        .header h1 { font-size:20px; font-weight:700; color:var(--text); }
+        .voice-status {
+            font-size: 13px; color: #5c4a3a; background: #fdf6ef; padding: 4px 12px;
+            border-radius: 20px; display: flex; align-items: center; gap: 4px; cursor: pointer;
         }
-
-        .card {
-            background: white;
-            border-radius: 32px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-            padding: 20px 18px;
-            margin-bottom: 20px;
-            transition: all 0.2s ease;
+        .star-badge { display:flex; align-items:center; gap:6px; background:#fff; padding:6px 15px; border-radius:30px; font-weight:700; color:#c88a2d; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+        .nav-tabs { display:flex; gap:6px; background:#fdf6ef; border-radius:18px; padding:5px; flex-wrap:wrap; }
+        .nav-btn { flex:1; min-width:55px; padding:10px 4px; border:none; border-radius:14px; font-size:14px; font-weight:600; background:transparent; color:var(--text2); cursor:pointer; transition:0.2s; font-family:var(--font); display:flex; flex-direction:column; align-items:center; gap:2px; }
+        .nav-btn.active { background:#fff; color:var(--primary); box-shadow:0 4px 12px rgba(255,123,92,0.25); font-weight:700; }
+        .nav-btn:active { transform:scale(0.94); }
+        .view { display:none; flex-direction:column; gap:14px; min-height:380px; }
+        .view.active { display:flex; }
+        .card { background:#fffefb; border-radius:var(--radius-sm); padding:16px; box-shadow:0 4px 14px rgba(0,0,0,0.04); border:1px solid #f0e3d5; }
+        .btn { padding:10px 18px; border-radius:25px; border:none; font-weight:600; font-size:15px; cursor:pointer; transition:0.2s; background:var(--primary); color:#fff; box-shadow:0 4px 12px rgba(255,123,92,0.3); font-family:var(--font); }
+        .btn:active { transform:scale(0.94); background:#e8684a; }
+        .btn-outline { background:#fff; color:var(--primary); border:2px solid var(--primary); box-shadow:none; }
+        .btn-success { background:var(--success); box-shadow:0 4px 12px rgba(92,184,92,0.3); }
+        .btn-danger { background:var(--danger); box-shadow:0 4px 12px rgba(232,115,106,0.3); }
+        .field { margin:6px 0; }
+        .field input, .field textarea { width:100%; padding:12px; border-radius:14px; border:2px solid #e8d5bb; font-size:16px; font-family:var(--font); background:#fffefb; }
+        .word-item { display:flex; align-items:center; gap:8px; background:#fff9f2; padding:8px 12px; border-radius:16px; margin:6px 0; }
+        .grid-container {
+            display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 10px 0;
+            max-width: 100%;
         }
-
-        .card-header {
-            font-size: 1.5rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-            border-left: 5px solid #3b82f6;
-            padding-left: 14px;
+        .char-cell {
+            width: 100px; height: 100px; border: 2px solid #d4b68a; background: #fffef5;
+            border-radius: 8px; position: relative; touch-action: none;
+            flex-shrink: 0;
         }
-
-        h2 {
-            margin: 0;
-            font-size: 1.35rem;
+        .char-cell canvas { display: block; width: 100%; height: 100%; }
+        .dict-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+        .feedback { font-size: 16px; font-weight: 600; text-align: center; min-height: 24px; color: #5c4a3a; }
+        .shop-item { display:flex; align-items:center; justify-content:space-between; background:#fffaf2; padding:12px; border-radius:16px; }
+        .review-card {
+            background: #fffefb; border-radius: 16px; padding: 12px; margin: 8px 0;
+            border: 1px solid #f0e3d5; display: flex; flex-direction: column; gap: 8px;
         }
-
-        .btn-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 16px 0 12px;
+        .review-images { display: flex; flex-wrap: wrap; gap: 4px; }
+        .review-images img { width: 80px; height: 80px; border: 1px solid #d4b68a; border-radius: 4px; cursor: pointer; }
+        .toast { position:fixed; top:30px; left:50%; transform:translateX(-50%); background:#4a3728; color:#fff; padding:12px 24px; border-radius:30px; font-weight:700; z-index:999; animation:toastIn 0.3s, toastOut 0.3s 1.2s forwards; }
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 998;
+            display: flex; align-items: center; justify-content: center;
         }
-
-        button {
-            background: #f1f5f9;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 60px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+        .modal-box {
+            background: #fff; border-radius: 24px; padding: 20px; max-width: 340px;
+            text-align: left; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
         }
+        @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+        @keyframes toastOut { from{opacity:1;} to{opacity:0;transform:translateX(-50%) translateY(-20px);} }
 
-        button.primary {
-            background: #3b82f6;
-            color: white;
-            box-shadow: 0 4px 8px rgba(59,130,246,0.2);
+        @media (max-width: 480px) {
+            .char-cell { width: 85px; height: 85px; }
+            .grid-container { gap: 8px; }
+            .review-images img { width: 65px; height: 65px; }
         }
-
-        button.primary:active {
-            background: #2563eb;
-            transform: scale(0.97);
-        }
-
-        button.warning {
-            background: #f97316;
-            color: white;
-        }
-
-        button.danger {
-            background: #ef4444;
-            color: white;
-        }
-
-        button.success {
-            background: #10b981;
-            color: white;
-        }
-
-        button:active {
-            transform: scale(0.96);
-        }
-
-        .upload-area {
-            background: #f8fafc;
-            border: 2px dashed #cbd5e1;
-            border-radius: 28px;
-            padding: 20px 12px;
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .file-label {
-            display: inline-block;
-            background: #3b82f6;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 40px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-top: 8px;
-            cursor: pointer;
-        }
-
-        .progress-text {
-            font-size: 0.8rem;
-            color: #475569;
-            margin-top: 12px;
-        }
-
-        .word-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: #fefce8;
-            padding: 16px;
-            border-radius: 24px;
-            margin: 12px 0;
-            max-height: 280px;
-            overflow-y: auto;
-        }
-
-        .word-item {
-            background: white;
-            border-radius: 48px;
-            padding: 6px 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            border: 1px solid #e2e8f0;
-        }
-
-        .word-input {
-            width: 60px;
-            text-align: center;
-            font-size: 1.2rem;
-            font-weight: 500;
-            border: none;
-            background: transparent;
-            font-family: monospace;
-            padding: 6px 0;
-            outline: none;
-            border-bottom: 1px dashed #cbd5e1;
-        }
-
-        .word-input:focus {
-            border-bottom-color: #3b82f6;
-        }
-
-        .del-word {
-            background: #fee2e2;
-            border-radius: 30px;
-            width: 24px;
-            height: 24px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            color: #b91c1c;
-        }
-
-        .dictation-area {
-            text-align: center;
-        }
-
-        .current-word {
-            font-size: 5.5rem;
-            font-weight: 700;
-            letter-spacing: 8px;
-            background: #fff7ed;
-            padding: 32px 12px;
-            border-radius: 48px;
-            margin: 20px 0;
-            color: #1e293b;
-            border: 2px solid #ffedd5;
-            box-shadow: inset 0 0 0 2px white, 0 8px 20px rgba(0,0,0,0.05);
-        }
-
-        .progress-info {
-            font-size: 1rem;
-            background: #eef2ff;
-            padding: 8px 16px;
-            border-radius: 60px;
-            display: inline-block;
-            margin-bottom: 16px;
-        }
-
-        .score-board {
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            margin: 16px 0;
-            background: #f1f5f9;
-            border-radius: 48px;
-            padding: 12px 20px;
-        }
-
-        .score-correct {
-            color: #059669;
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-
-        .score-wrong {
-            color: #dc2626;
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-
-        .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .tab-bar {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-            background: white;
-            padding: 6px;
-            border-radius: 60px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-
-        .tab {
-            flex: 1;
-            text-align: center;
-            padding: 12px 0;
-            border-radius: 40px;
-            font-weight: 600;
-            background: #f1f5f9;
-            color: #475569;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .tab.active {
-            background: #3b82f6;
-            color: white;
-            box-shadow: 0 2px 8px rgba(59,130,246,0.3);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .info-note {
-            font-size: 0.75rem;
-            color: #6c757d;
-            margin-top: 12px;
-            text-align: center;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            transform: none;
-        }
-
-        footer {
-            text-align: center;
-            font-size: 0.7rem;
-            color: #94a3b8;
-            margin-top: 20px;
-        }
-
-        .voice-warning {
-            background: #fff3cd;
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 0.7rem;
-            color: #856404;
-            margin-bottom: 8px;
+        @media (max-width: 380px) {
+            .char-cell { width: 75px; height: 75px; }
+            .review-images img { width: 55px; height: 55px; }
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-<div class="container">
-    <div class="tab-bar">
-        <div class="tab active" data-tab="ocr">📷 拍照识别</div>
-        <div class="tab" data-tab="listen">🔊 开始听写</div>
+<div class="app" id="app">
+    <div class="header">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="logo">📖</span><h1>汉字听写闯关</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span class="voice-status" id="voiceStatus" title="点击查看语音帮助">🔊 检测中...</span>
+            <div class="star-badge" id="starBadge"><span>⭐</span><span id="starCount">0</span></div>
+        </div>
+    </div>
+    <div class="nav-tabs" id="navTabs">
+        <button class="nav-btn active" data-view="units">📚单元</button>
+        <button class="nav-btn" data-view="dictation">🎧听写</button>
+        <button class="nav-btn" data-view="wrongs">📝错题</button>
+        <button class="nav-btn" data-view="practice">✍️练习</button>
+        <button class="nav-btn" data-view="shop">🛒商城</button>
     </div>
 
-    <!-- OCR 面板 -->
-    <div id="ocrPanel" class="card">
-        <div class="card-header">
-            <span>📸 拍课本 / 多页识字</span>
-        </div>
-        <div class="upload-area">
-            <div>📖 拍摄或选择汉字课本照片 (可多张)</div>
-            <input type="file" id="imageUpload" accept="image/*" multiple capture="environment" style="display:none">
-            <label for="imageUpload" class="file-label">📷 拍照 / 选图 (多张)</label>
-            <div id="ocrProgress" class="progress-text">⚡ 未识别，点击上传图片</div>
-        </div>
-        <div class="btn-group">
-            <button id="startOcrBtn" class="primary">🧠 开始识别汉字</button>
-            <button id="deduplicateBtn">✨ 去重</button>
-            <button id="resetWordsBtn">🔄 重置列表</button>
-        </div>
-        <div>
-            <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span><strong>📝 听写汉字表</strong> (点击文字可编辑)</span>
-                <button id="addEmptyWord" style="font-size:0.75rem; padding:4px 12px;">+ 添加字</button>
+    <div class="view active" id="view-units">
+        <div class="card"><h3>📚 我的单元（共5单元）</h3><div id="unitList" style="margin:10px 0;"></div>
+            <button class="btn" id="newUnitBtn">➕ 新建单元</button>
+            <div id="unitForm" style="display:none;margin-top:12px;">
+                <div class="field"><input type="text" id="unitName" placeholder="单元名称"></div>
+                <div class="field"><textarea id="unitWords" rows="4" placeholder="词语/句子，每行一个"></textarea></div>
+                <button class="btn" id="saveUnitBtn">💾 保存</button>
             </div>
-            <div id="wordsEditorContainer" class="word-grid">
-                <div style="color:#aaa; width:100%; text-align:center;">暂无汉字，请拍照识别或手动添加</div>
-            </div>
-            <div class="btn-group">
-                <button id="applyToDictation" class="success">✅ 设为听写列表</button>
-                <button id="clearAllWords" class="danger">🗑️ 清空所有</button>
-            </div>
-            <div class="info-note">⭐ 提示：识别后去除标点/数字，可编辑修正。建议拍清晰印刷体，效果更好。</div>
         </div>
     </div>
 
-    <!-- 听写面板 -->
-    <div id="listenPanel" class="card hidden">
-        <div class="card-header">
-            <span>🎧 智能听写</span>
-        </div>
-        <div class="dictation-area">
-            <div id="voiceSupportMsg" class="voice-warning" style="display: none;">⚠️ 浏览器语音未就绪，点击朗读按钮将尝试加载中文语音</div>
-            <div class="progress-info">
-                <span id="currentIdxDisplay">0</span> / <span id="totalWordsCount">0</span>
+    <div class="view" id="view-dictation">
+        <div class="card">
+            <select id="unitSelect" style="width:100%;padding:12px;border-radius:14px;border:2px solid #e8d5bb;font-size:16px;margin-bottom:10px;"></select>
+            <button class="btn" id="startDictationBtn">▶️ 开始听写</button>
+            <div id="dictationArea" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 id="progressLabel"></h3>
+                    <span id="sentenceProgress" style="color:#8b7355; font-weight:600;"></span>
+                </div>
+                <div id="charGridContainer" class="grid-container"></div>
+                <div class="dict-actions">
+                    <button class="btn-outline" id="replayBtn">🔊 重听/家长读</button>
+                    <button class="btn" id="submitBtn">✅ 提交</button>
+                </div>
+                <button class="btn-outline" id="clearDictCanvas" style="margin-top:4px;">🧹 清除重写</button>
+                <p class="feedback" id="dictFeedback"></p>
             </div>
-            <div class="score-board">
-                <span>✅ 正确: <span id="correctCount">0</span></span>
-                <span>❌ 错误: <span id="wrongCount">0</span></span>
-                <span>📋 剩余: <span id="remainCount">0</span></span>
-            </div>
-            <div id="bigWord" class="current-word">——</div>
-            <div class="action-buttons">
-                <button id="speakBtn" class="primary">🔊 朗读这个字</button>
-                <button id="prevWordBtn">◀ 上一个</button>
-                <button id="nextWordBtn">下一个 ▶</button>
-            </div>
-            <div class="action-buttons">
-                <button id="markCorrectBtn" class="success">✔️ 正确 ✓</button>
-                <button id="markWrongBtn" class="danger">❌ 错误 ✗</button>
-                <button id="shuffleBtn">🎲 随机顺序</button>
-                <button id="resetOrderBtn">🔄 重置顺序</button>
-            </div>
-            <div class="action-buttons">
-                <button id="resetScoresBtn">🗑️ 重置成绩</button>
-            </div>
-            <div class="info-note">👨‍👩‍👧 家长陪伴: 点“朗读”发音（已修复中文语音），小朋友书写后点击正确/错误，自动跳转。</div>
+            <div id="dictResult" style="display:none;margin-top:12px;"></div>
         </div>
     </div>
-    <footer>汉字听写小工具 | 支持OCR拍照识字，自由编辑听写库 | 语音修复版</footer>
+
+    <div class="view" id="view-wrongs"><div class="card"><h3>📝 错题本</h3><div id="wrongList"></div><button class="btn" id="redoWrongsBtn" style="display:none;">🔄 重新听写错题</button></div></div>
+
+    <div class="view" id="view-practice"><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="nav-btn active" data-prac="flashcard">🃏识字卡片</button><button class="nav-btn" data-prac="trace">✍️描红</button><button class="nav-btn" data-prac="quiz">🎯测验</button></div><div id="practiceContent" style="margin-top:12px;"></div></div></div>
+
+    <div class="view" id="view-shop"><div class="card"><h3>🛒 积分商城</h3><div id="shopItems" class="grid-2"></div><p style="color:#8b7355;font-size:14px;">🎁 兑换后请找家长购买薯片、饮料或冰淇淋哦~（最低200⭐）</p></div></div>
 </div>
 
 <script>
-    // ---------- 全局数据 ----------
-    let rawWordsArray = [];      
-    let originalOrderArray = []; 
-    let dictationWords = [];     
-    let dictationResults = [];    
-    let currentIndex = 0;        
-    let ocrProcessing = false;
-    let chineseVoice = null;      // 存储中文语音对象
-    let voicesLoaded = false;
+(function(){
+    // ========== 语音适配 ==========
+    let voiceAvailable = false;        // 标记是否有可用的中文语音
+    const voiceStatusEl = document.getElementById('voiceStatus');
 
-    // DOM 元素
-    const ocrPanel = document.getElementById('ocrPanel');
-    const listenPanel = document.getElementById('listenPanel');
-    const tabs = document.querySelectorAll('.tab');
-    const wordsEditorContainer = document.getElementById('wordsEditorContainer');
-    const imageUpload = document.getElementById('imageUpload');
-    const startOcrBtn = document.getElementById('startOcrBtn');
-    const deduplicateBtn = document.getElementById('deduplicateBtn');
-    const resetWordsBtn = document.getElementById('resetWordsBtn');
-    const addEmptyWord = document.getElementById('addEmptyWord');
-    const applyToDictation = document.getElementById('applyToDictation');
-    const clearAllWords = document.getElementById('clearAllWords');
-    const ocrProgressDiv = document.getElementById('ocrProgress');
-    const voiceSupportMsg = document.getElementById('voiceSupportMsg');
-
-    // 听写元素
-    const currentIdxDisplay = document.getElementById('currentIdxDisplay');
-    const totalWordsCountSpan = document.getElementById('totalWordsCount');
-    const correctCountSpan = document.getElementById('correctCount');
-    const wrongCountSpan = document.getElementById('wrongCount');
-    const remainCountSpan = document.getElementById('remainCount');
-    const bigWordDiv = document.getElementById('bigWord');
-    const speakBtn = document.getElementById('speakBtn');
-    const prevWordBtn = document.getElementById('prevWordBtn');
-    const nextWordBtn = document.getElementById('nextWordBtn');
-    const markCorrectBtn = document.getElementById('markCorrectBtn');
-    const markWrongBtn = document.getElementById('markWrongBtn');
-    const shuffleBtn = document.getElementById('shuffleBtn');
-    const resetOrderBtn = document.getElementById('resetOrderBtn');
-    const resetScoresBtn = document.getElementById('resetScoresBtn');
-
-    // ---------- 语音引擎：加载中文语音 ----------
-    function loadChineseVoice() {
-        if (!window.speechSynthesis) {
-            console.warn("浏览器不支持语音合成");
-            voiceSupportMsg.style.display = "block";
-            voiceSupportMsg.innerText = "❌ 当前浏览器不支持 Web Speech API，无法朗读。请使用 Chrome / Edge / Safari 等现代浏览器。";
-            return false;
-        }
-        // 获取所有语音
-        const voices = window.speechSynthesis.getVoices();
-        if (voices.length === 0) {
-            // 语音列表还未加载，等待异步加载
-            window.speechSynthesis.onvoiceschanged = () => {
-                loadChineseVoice();
-            };
-            return false;
-        }
-        // 优先匹配中文 (zh-CN, zh, 中文)
-        let selected = voices.find(voice => voice.lang.includes('zh-CN') || voice.lang.includes('zh_CN') || voice.lang === 'zh');
-        if (!selected) {
-            selected = voices.find(voice => voice.lang.startsWith('zh'));
-        }
-        if (selected) {
-            chineseVoice = selected;
-            voiceSupportMsg.style.display = "none";
-            console.log("已加载中文语音:", selected.name, selected.lang);
-            return true;
+    function setVoiceStatus(text, color = '#5c4a3a', clickable = false) {
+        voiceStatusEl.textContent = text;
+        voiceStatusEl.style.color = color;
+        if (clickable) {
+            voiceStatusEl.style.cursor = 'pointer';
+            voiceStatusEl.onclick = showVoiceHelp;
         } else {
-            voiceSupportMsg.style.display = "block";
-            voiceSupportMsg.innerText = "⚠️ 未找到中文语音，将使用系统默认语音，可能发音不正确。建议更新浏览器或系统语音包。";
-            return false;
+            voiceStatusEl.style.cursor = 'default';
+            voiceStatusEl.onclick = null;
         }
     }
 
-    // 主动调用一次预加载
-    if (window.speechSynthesis) {
-        // 预获取一次，有些浏览器需要先调用getVoices触发
-        window.speechSynthesis.getVoices();
-        loadChineseVoice();
-        // 某些浏览器需要延迟重试
-        setTimeout(() => {
-            if (!chineseVoice) loadChineseVoice();
-        }, 200);
+    function showVoiceHelp() {
+        // 弹出语音帮助指引
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = `
+            <div class="modal-box">
+                <h3>🔊 语音朗读问题</h3>
+                <p style="margin:12px 0;">鸿蒙系统需要安装中文语音引擎才能自动朗读。</p>
+                <p><b>解决方法：</b></p>
+                <ol style="margin-left:20px;">
+                    <li>打开手机<b>设置 → 语言和输入法 → 文字转语音</b></li>
+                    <li>首选引擎选择“华为语音引擎”或“讯飞语音引擎”</li>
+                    <li>点击引擎旁边的⚙️，安装中文语音数据</li>
+                    <li>重启浏览器后刷新本页面</li>
+                </ol>
+                <p style="color:#a33;">或使用<b> Chrome / Edge 浏览器</b>打开本页面，通常直接支持语音。</p>
+                <p style="margin-top:8px;">当前听写模式下，如果无法朗读，请家长念出词语，孩子书写。</p>
+                <button class="btn" id="closeVoiceHelp" style="margin-top:12px;width:100%;">知道了</button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay || e.target.id === 'closeVoiceHelp') {
+                overlay.remove();
+            }
+        });
     }
 
-    // 朗读增强函数
-    function speakWord(word) {
-        if (!word) return;
+    // 检测语音
+    function detectVoice() {
         if (!window.speechSynthesis) {
-            alert("您的浏览器不支持语音朗读功能");
+            voiceAvailable = false;
+            setVoiceStatus('🔇 不支持语音', '#a33', true);
             return;
         }
-        // 为了确保语音可用，如果还没有中文语音则尝试重新获取
-        if (!chineseVoice) {
-            loadChineseVoice();
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.some(v => v.lang.startsWith('zh'))) {
+            voiceAvailable = true;
+            setVoiceStatus('🔊 语音就绪', '#2d6a3f');
+            return;
         }
-        // 取消任何正在播放的语音，避免重叠
+        // 等待加载
+        setVoiceStatus('⏳ 检测中...', '#c88a2d', false);
+        window.speechSynthesis.onvoiceschanged = () => {
+            const updated = window.speechSynthesis.getVoices();
+            if (updated.some(v => v.lang.startsWith('zh'))) {
+                voiceAvailable = true;
+                setVoiceStatus('🔊 语音就绪', '#2d6a3f');
+            } else {
+                voiceAvailable = false;
+                setVoiceStatus('🔇 缺中文语音', '#a33', true);
+            }
+        };
+        // 超时
+        setTimeout(() => {
+            if (!voiceAvailable && window.speechSynthesis.getVoices().length === 0) {
+                setVoiceStatus('🔇 缺中文语音', '#a33', true);
+            }
+        }, 5000);
+    }
+
+    // 朗读（仅当语音可用时）
+    function speak(text) {
+        if (!voiceAvailable || !window.speechSynthesis) {
+            // 语音不可用，不朗读，只提示家长读
+            showToast('🔇 语音不可用，请家长念出词语');
+            return;
+        }
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(word);
-        utterance.lang = "zh-CN";
-        utterance.rate = 0.9;
-        utterance.pitch = 1;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.85;
         utterance.volume = 1;
-        if (chineseVoice) {
-            utterance.voice = chineseVoice;
-        }
-        utterance.onerror = (event) => {
-            console.error("语音错误", event);
-            alert("语音朗读失败，请检查浏览器权限或重试。");
-        };
-        utterance.onend = () => {
-            // 正常结束
-        };
         window.speechSynthesis.speak(utterance);
     }
 
-    // ---------- UI 更新 ----------
-    function updateEditorUI() {
-        if (!wordsEditorContainer) return;
-        if (!rawWordsArray || rawWordsArray.length === 0) {
-            wordsEditorContainer.innerHTML = '<div style="color:#aaa; width:100%; text-align:center;">📭 暂无汉字，请拍照识别或手动添加</div>';
-            return;
+    // 强制尝试激活（仍然可能失败）
+    function tryActivateVoice() {
+        if (!window.speechSynthesis) return;
+        const dummy = new SpeechSynthesisUtterance('');
+        dummy.volume = 0;
+        window.speechSynthesis.speak(dummy);
+        detectVoice(); // 重新检测
+    }
+
+    // 初始化
+    detectVoice();
+
+    // ========== 预置单元 ==========
+    const PREDEFINED_UNITS = [
+        { name: '第一单元', words: ['屋檐','装饰','顺序','照例','率领','踏步','朴素','附近','和谐','威力','催眠','慰藉','扫荡','锐利','霸气','复杂','夜莺','猫头鹰','鸡犬相闻','炊烟袅袅','车水马龙','灯火辉煌','高楼林立','依山傍水','湛蓝的天空下，雪峰插云，碧绿的草原辽阔无边，一群群马儿自由地吃草，构成了多么和谐的一幅草原风景画！','梅子金黄杏子肥，麦花雪白菜花稀。','儿童急走追黄蝶，飞入菜花无处寻。','大儿锄豆溪东，中儿正织鸡笼。最喜小儿亡赖，溪头卧剥莲蓬。','已是悬崖百丈冰，犹有花枝俏。','俏也不争春，只把春来报。待到山花烂漫时，她在丛中笑。'] },
+        { name: '第二单元', words: ['拂拭','午餐','怒吼','淹没','挣扎','断绝','澎湃','情形','时代','迟钝','根据','描绘','隧道','躲避','崭新','揭示','杀菌','蔬菜','健康','探测','降低','预防','病灶','深刻','扎头发','效率','扎针','挣扎','率领','窗口','桌面','潜水','克隆','云技术','多媒体','黄师塔前江水东，春光懒困倚微风。桃花一簇开无主，可爱深红爱浅红？','我们学校的操场可大了，大约有十几间教室那么大。'] },
+        { name: '第三单元', words: ['藤萝','教练','指挥','整齐','潇洒','朦胧','寂静','徜徉','繁星','集中','晕皱','屈原','胆怯','毛茸茸','曝晒','诗和音乐一样，生命全在节奏。——朱光潜','诗是人类向未来所寄发的信息，诗给人类以朝向理想的勇气。——艾青','诗是强烈感情的自然流露，它源于宁静中回忆起来的情感。——华兹华斯','瞧！花园里的菊花仙子穿上了五彩的衣裳，紫得浪漫，黄得清淡，白得纯洁。','这些事——是永不灭的回忆：灿烂的星空，温暖的屋里，柔软的床上。','秋天的果实是怎样的香甜呢？诱人的香气，满口的汁水，心里的喜悦。'] },
+        { name: '第四单元', words: ['尽职','解闷','稿纸','凝视','开辟','呼唤','疙瘩','成绩','反抗','警戒','譬如','预备','凄惨','姿态','高傲','奢侈','窥伺','叫嚣','脾气','呵斥','拟人','比喻','排比','侍候','敏捷','局促不安','一丝不苟','从容不迫','不胜其烦','欲扬先抑','明贬实褒','千里马','领头羊','纸老虎','应声虫','铁公鸡','哈巴狗','采得百花成蜜后，为谁辛苦为谁甜？','不论平地与山尖，无限风光尽被占。'] },
+        { name: '第五单元', words: ['红霞','范围','刹那','灿烂','镶嵌','分辨','杜鹃','聚集','稍微','气势','脚跟','漆黑','登陆','蜿蜒','观赏','《海上日出》是按早晨太阳的变化顺序来写的。','《记金华的双龙洞》是按游览顺序来写的。路上-洞口-外洞-孔隙-内洞-出洞。','今天，好朋友小陆来我家玩，他听说我们这里的植物园很有名，便让我带他去看一看。我们从南门进去，往西北方向走。映入眼帘的是天鹅湖，湖面平静如镜，站在湖边，湖中还会映出你的样子呢！接着，我们又向东南方向走。一阵花香迎面吹来，我们一看，原来到了郁金香院。朵朵郁金香随风摇摆，像一个个小娃娃一样。接着，我们就从东南门出去了。'] }
+    ];
+
+    function initUnits() {
+        let units = loadUnits();
+        if (units.length === 0) { saveUnits(PREDEFINED_UNITS); return; }
+        const unitNames = units.map(u => u.name);
+        PREDEFINED_UNITS.forEach(pu => { if (!unitNames.includes(pu.name)) units.push(pu); });
+        saveUnits(units);
+    }
+
+    // ========== 全局状态 ==========
+    let stars = parseInt(localStorage.getItem('dictStars') || '0');
+    const starCountEl = document.getElementById('starCount');
+    const updateStars = () => { starCountEl.textContent = stars; localStorage.setItem('dictStars', stars); };
+    updateStars();
+    function addStars(n) { stars += n; updateStars(); }
+    function showToast(msg) { const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1400); }
+
+    function loadUnits() { return JSON.parse(localStorage.getItem('dictUnits') || '[]'); }
+    function saveUnits(units) { localStorage.setItem('dictUnits', JSON.stringify(units)); }
+    function loadWrongItems() { return JSON.parse(localStorage.getItem('wrongItems') || '[]'); }
+    function saveWrongItems(items) { localStorage.setItem('wrongItems', JSON.stringify(items)); }
+    function clearWrongItems() { localStorage.removeItem('wrongItems'); renderWrongList(); }
+
+    // ========== 视图切换 ==========
+    const views = document.querySelectorAll('.view');
+    const navBtns = document.querySelectorAll('.nav-btn[data-view]');
+    function switchView(viewName) {
+        views.forEach(v => v.classList.remove('active'));
+        document.getElementById('view-'+viewName).classList.add('active');
+        navBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector(`.nav-btn[data-view="${viewName}"]`).classList.add('active');
+        if (viewName === 'units') renderUnitList();
+        if (viewName === 'wrongs') renderWrongList();
+        if (viewName === 'shop') renderShop();
+        if (viewName === 'dictation') populateUnitSelect();
+        if (viewName === 'practice') renderPracticeMode('flashcard');
+    }
+    navBtns.forEach(b => b.addEventListener('click', ()=> switchView(b.dataset.view)));
+
+    // ========== 单元管理 ==========
+    function renderUnitList() {
+        const units = loadUnits();
+        const list = document.getElementById('unitList');
+        if (units.length===0) { list.innerHTML='<p style="color:#8b7355;">暂无单元，新建或刷新页面加载预置单元。</p>'; return; }
+        list.innerHTML = units.map((u,i)=>`<div class="word-item" style="justify-content:space-between;"><span><b>${u.name}</b> (${u.words.length}项)</span><button class="btn-outline" style="padding:4px 12px;font-size:13px;" data-del="${i}">🗑️</button></div>`).join('');
+        list.querySelectorAll('[data-del]').forEach(btn=>{ btn.addEventListener('click',()=>{ const i=parseInt(btn.dataset.del); const units=loadUnits(); units.splice(i,1); saveUnits(units); renderUnitList(); populateUnitSelect(); }); });
+    }
+    document.getElementById('newUnitBtn').addEventListener('click',()=>{ document.getElementById('unitForm').style.display='block'; });
+    document.getElementById('saveUnitBtn').addEventListener('click',()=>{
+        const name = document.getElementById('unitName').value.trim();
+        const text = document.getElementById('unitWords').value.trim();
+        if(!name||!text){ showToast('请填写名称和内容'); return; }
+        const words = text.split('\n').filter(l=>l.trim());
+        const units = loadUnits(); units.push({name,words}); saveUnits(units);
+        document.getElementById('unitForm').style.display='none';
+        document.getElementById('unitName').value=''; document.getElementById('unitWords').value='';
+        renderUnitList(); populateUnitSelect(); showToast('单元已保存');
+    });
+
+    function populateUnitSelect() {
+        const units = loadUnits().filter(u => !u._temp);
+        document.getElementById('unitSelect').innerHTML = units.map((u,i)=>`<option value="${i}">${u.name}</option>`).join('');
+    }
+
+    // ========== 听写核心 ==========
+    let dictUnit = null, dictWordIdx = 0, dictRecords = [];
+    let currentSentenceParts = [], currentPartIndex = 0, currentIsSentence = false;
+    let originalWord = '', currentAudioText = '';
+    let sentenceTempImages = [];
+    let isTempUnit = false;
+
+    const gridContainer = document.getElementById('charGridContainer');
+    let charCanvases = [];
+
+    function clearGrid() { gridContainer.innerHTML = ''; charCanvases = []; }
+    function createCharCell() {
+        const cell = document.createElement('div'); cell.className = 'char-cell';
+        const canvas = document.createElement('canvas'); canvas.width = 200; canvas.height = 200;
+        cell.appendChild(canvas);
+        gridContainer.appendChild(cell);
+        const ctx = canvas.getContext('2d');
+        drawTian(ctx, 200, 200);
+        setupCanvasDraw(canvas, ctx);
+        charCanvases.push({ canvas, ctx });
+    }
+    function drawTian(ctx, w, h) {
+        ctx.clearRect(0,0,w,h);
+        ctx.strokeStyle = '#e8d5bb'; ctx.lineWidth = 2;
+        const m = 24, s = w - m*2;
+        ctx.strokeRect(m, m, s, s);
+        ctx.setLineDash([6,12]);
+        ctx.beginPath(); ctx.moveTo(m, m); ctx.lineTo(m+s, m+s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m+s, m); ctx.lineTo(m, m+s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m+s/2, m); ctx.lineTo(m+s/2, m+s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m, m+s/2); ctx.lineTo(m+s, m+s/2); ctx.stroke();
+        ctx.setLineDash([]);
+    }
+    function setupCanvasDraw(canvas, ctx) {
+        let drawing = false;
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = 200 / rect.width, scaleY = 200 / rect.height;
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (cx - rect.left) * scaleX, y: (cy - rect.top) * scaleY };
         }
-        let html = '';
-        rawWordsArray.forEach((word, idx) => {
-            let val = word || '';
-            html += `
-                <div class="word-item" data-index="${idx}">
-                    <input type="text" class="word-input" value="${escapeHtml(val)}" maxlength="1" data-idx="${idx}">
-                    <span class="del-word" data-idx="${idx}">✖</span>
-                </div>
-            `;
-        });
-        wordsEditorContainer.innerHTML = html;
-        document.querySelectorAll('.word-input').forEach(input => {
-            input.addEventListener('change', (e) => {
-                const idx = parseInt(e.target.dataset.idx);
-                let newVal = e.target.value.trim();
-                if (newVal.length > 0) {
-                    const match = newVal.match(/[\u4e00-\u9fff]/);
-                    if (match) newVal = match[0];
-                    else newVal = '';
-                }
-                if (newVal === '') newVal = '?';
-                rawWordsArray[idx] = newVal;
-                updateEditorUI();
-            });
-        });
-        document.querySelectorAll('.del-word').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const idx = parseInt(btn.dataset.idx);
-                rawWordsArray.splice(idx, 1);
-                updateEditorUI();
-            });
-        });
+        function start(e) { e.preventDefault(); drawing = true; const p=getPos(e); ctx.beginPath(); ctx.arc(p.x,p.y,3,0,2*Math.PI); ctx.fillStyle='#3a5f8a'; ctx.fill(); }
+        function move(e) { if(!drawing) return; e.preventDefault(); const p=getPos(e); ctx.beginPath(); ctx.arc(p.x,p.y,5,0,2*Math.PI); ctx.fillStyle='#3a5f8a'; ctx.fill(); }
+        function end() { drawing = false; }
+        canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); canvas.addEventListener('mouseup', end); canvas.addEventListener('mouseleave', end);
+        canvas.addEventListener('touchstart', start, {passive: false}); canvas.addEventListener('touchmove', move, {passive: false}); canvas.addEventListener('touchend', end); canvas.addEventListener('touchcancel', end);
+    }
+    function resetAllCanvas() { charCanvases.forEach(({ctx, canvas}) => drawTian(ctx, canvas.width, canvas.height)); }
+    function generateGridForText(text) { clearGrid(); text.replace(/\s/g, '').split('').forEach(() => createCharCell()); }
+    function splitSentenceIntoParts(sentence) {
+        return sentence.split(/[，。！？、；：\n]+/).filter(p => p.trim().length > 0).map(p => p.trim());
+    }
+    function updateProgress() {
+        const total = dictUnit ? dictUnit.words.length : 0;
+        document.getElementById('progressLabel').textContent = `第 ${dictWordIdx+1} / ${total} 个`;
     }
 
-    function escapeHtml(str) {
-        if (!str) return '';
-        return str.replace(/[&<>]/g, function(m) {
-            if (m === '&') return '&amp;';
-            if (m === '<') return '&lt;';
-            if (m === '>') return '&gt;';
-            return m;
-        });
-    }
+    // 开始听写
+    document.getElementById('startDictationBtn').addEventListener('click', ()=>{
+        tryActivateVoice(); // 尝试唤醒
+        const sel = document.getElementById('unitSelect');
+        const units = loadUnits().filter(u => !u._temp);
+        if (sel.selectedIndex < 0 || !units[sel.selectedIndex]) { showToast('请选择单元'); return; }
+        dictUnit = units[sel.selectedIndex];
+        dictWordIdx = 0;
+        dictRecords = [];
+        isTempUnit = false;
+        document.getElementById('dictationArea').style.display = 'block';
+        document.getElementById('dictResult').style.display = 'none';
+        sentenceTempImages = [];
+        updateProgress();
+        nextWord();
+    });
 
-    function sanitizeWordArray(arr) {
-        return arr.filter(c => c && typeof c === 'string' && /[\u4e00-\u9fff]/.test(c)).map(c => c.trim());
-    }
-
-    function deduplicateArray(arr) {
-        const seen = new Set();
-        const result = [];
-        for (let item of arr) {
-            if (!seen.has(item) && /[\u4e00-\u9fff]/.test(item)) {
-                seen.add(item);
-                result.push(item);
-            }
-        }
-        return result;
-    }
-
-    function refreshDictationUI() {
-        if (!listenPanel) return;
-        const total = dictationWords.length;
-        totalWordsCountSpan.innerText = total;
-        if (total === 0) {
-            bigWordDiv.innerText = '——';
-            currentIdxDisplay.innerText = '0';
-            correctCountSpan.innerText = '0';
-            wrongCountSpan.innerText = '0';
-            remainCountSpan.innerText = '0';
-            return;
-        }
-        if (currentIndex >= total) currentIndex = total - 1;
-        if (currentIndex < 0 && total > 0) currentIndex = 0;
-        if (total > 0) {
-            currentIdxDisplay.innerText = currentIndex + 1;
-            const currentWord = dictationWords[currentIndex] || '?';
-            bigWordDiv.innerText = currentWord;
+    function nextWord() {
+        if (!dictUnit || dictWordIdx >= dictUnit.words.length) { finishDictation(); return; }
+        const rawWord = dictUnit.words[dictWordIdx];
+        originalWord = rawWord;
+        updateProgress();
+        document.getElementById('sentenceProgress').textContent = '';
+        if (/[，。！？、；：\n]/.test(rawWord) || rawWord.length > 8) {
+            currentIsSentence = true;
+            currentSentenceParts = splitSentenceIntoParts(rawWord);
+            currentPartIndex = 0;
+            sentenceTempImages = [];
+            nextSentencePart();
         } else {
-            bigWordDiv.innerText = '——';
+            currentIsSentence = false;
+            generateGridForText(rawWord);
+            document.getElementById('dictFeedback').textContent = voiceAvailable ? '' : '📢 请家长读出词语，孩子书写';
+            speak(rawWord);
         }
-        let correct = 0, wrong = 0;
-        for (let i = 0; i < dictationResults.length; i++) {
-            if (dictationResults[i] === true) correct++;
-            else if (dictationResults[i] === false) wrong++;
-        }
-        correctCountSpan.innerText = correct;
-        wrongCountSpan.innerText = wrong;
-        const remain = total - (correct + wrong);
-        remainCountSpan.innerText = remain;
     }
 
-    function syncDictationFromEditor() {
-        let validWords = sanitizeWordArray(rawWordsArray);
-        if (validWords.length === 0) {
-            alert('请先添加或识别一些汉字 (至少一个有效汉字)');
-            return false;
-        }
-        dictationWords = [...validWords];
-        originalOrderArray = [...validWords];
-        dictationResults = new Array(dictationWords.length).fill(null);
-        currentIndex = 0;
-        refreshDictationUI();
-        return true;
-    }
-
-    function markCurrentResult(isCorrect) {
-        if (dictationWords.length === 0) {
-            alert('听写列表为空，请先设置汉字列表');
+    function nextSentencePart() {
+        if (currentPartIndex >= currentSentenceParts.length) {
+            dictRecords.push({ word: originalWord, isSentence: true, partsImages: sentenceTempImages.slice() });
+            dictWordIdx++;
+            updateProgress();
+            setTimeout(nextWord, 200);
             return;
         }
-        if (currentIndex >= dictationWords.length) return;
-        dictationResults[currentIndex] = isCorrect;
-        refreshDictationUI();
-        let nextUnjudged = -1;
-        for (let i = currentIndex + 1; i < dictationWords.length; i++) {
-            if (dictationResults[i] === null) {
-                nextUnjudged = i;
-                break;
-            }
-        }
-        if (nextUnjudged !== -1) {
-            currentIndex = nextUnjudged;
-            refreshDictationUI();
-        } else if (currentIndex + 1 < dictationWords.length) {
-            currentIndex++;
-            refreshDictationUI();
+        const part = currentSentenceParts[currentPartIndex];
+        document.getElementById('sentenceProgress').textContent = `小句 ${currentPartIndex+1}/${currentSentenceParts.length}`;
+        currentAudioText = part;
+        generateGridForText(part);
+        document.getElementById('dictFeedback').textContent = voiceAvailable ? '' : '📢 请家长读出小句';
+        speak(part);
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', ()=>{
+        if (!charCanvases.length) return;
+        const images = charCanvases.map(({canvas}) => canvas.toDataURL('image/png'));
+        if (currentIsSentence) {
+            sentenceTempImages.push(images);
+            currentPartIndex++;
+            nextSentencePart();
         } else {
-            let allJudged = dictationResults.every(r => r !== null);
-            if (allJudged) {
-                alert('🎉 听写完成！很棒！点击重置成绩可重新听写~');
-            }
-            refreshDictationUI();
+            dictRecords.push({ word: originalWord, isSentence: false, images: images });
+            dictWordIdx++;
+            updateProgress();
+            nextWord();
         }
-    }
+    });
 
-    function shuffleDictationArray() {
-        if (dictationWords.length === 0) return;
-        const newWords = [...dictationWords];
-        for (let i = newWords.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [newWords[i], newWords[j]] = [newWords[j], newWords[i]];
-        }
-        dictationWords = newWords;
-        dictationResults = new Array(dictationWords.length).fill(null);
-        currentIndex = 0;
-        refreshDictationUI();
-    }
-
-    function resetOrderToOriginal() {
-        if (originalOrderArray.length === 0 && dictationWords.length > 0) {
-            originalOrderArray = [...dictationWords];
-        }
-        if (originalOrderArray.length) {
-            dictationWords = [...originalOrderArray];
-            dictationResults = new Array(dictationWords.length).fill(null);
-            currentIndex = 0;
-            refreshDictationUI();
+    document.getElementById('replayBtn').addEventListener('click', ()=>{
+        if (voiceAvailable) {
+            speak(currentAudioText || originalWord);
         } else {
-            alert("没有原始顺序备份，请重新应用听写列表");
+            showToast('🔇 语音不可用，请家长再读一遍');
+        }
+    });
+    document.getElementById('clearDictCanvas').addEventListener('click', resetAllCanvas);
+
+    function finishDictation() {
+        document.getElementById('dictationArea').style.display = 'none';
+        const resultDiv = document.getElementById('dictResult');
+        resultDiv.style.display = 'block';
+        if (dictRecords.length === 0) { resultDiv.innerHTML = '<p>没有听写记录。</p>'; return; }
+        let html = '<h3>📝 听写批改（请家长比对书写）</h3>';
+        dictRecords.forEach((record, idx) => {
+            html += `<div class="review-card"><div><b>${idx+1}. ${record.word}</b></div>`;
+            if (record.isSentence) {
+                record.partsImages.forEach(partImgs => { html += '<div class="review-images">'; partImgs.forEach(img => html += `<img src="${img}" alt="字">`); html += '</div>'; });
+            } else {
+                html += '<div class="review-images">'; record.images.forEach(img => html += `<img src="${img}" alt="字">`); html += '</div>';
+            }
+            html += `<div style="display:flex;gap:8px;margin-top:4px;"><button class="btn btn-success correct-btn" data-idx="${idx}">✅ 正确</button><button class="btn btn-danger wrong-btn" data-idx="${idx}">❌ 错误</button><span class="result-mark" id="mark-${idx}"></span></div></div>`;
+        });
+        html += '<div id="reviewSummary" style="margin-top:12px;"></div>';
+        resultDiv.innerHTML = html;
+
+        const marks = new Array(dictRecords.length).fill(null);
+        resultDiv.querySelectorAll('.correct-btn').forEach(btn => { btn.addEventListener('click', (e) => { const idx=parseInt(e.target.dataset.idx); if(marks[idx]!==null) return; marks[idx]=true; document.getElementById(`mark-${idx}`).textContent='✅ 正确'; updateSummary(); }); });
+        resultDiv.querySelectorAll('.wrong-btn').forEach(btn => { btn.addEventListener('click', (e) => { const idx=parseInt(e.target.dataset.idx); if(marks[idx]!==null) return; marks[idx]=false; document.getElementById(`mark-${idx}`).textContent='❌ 错误'; updateSummary(); }); });
+
+        function updateSummary() {
+            const total = marks.length;
+            const graded = marks.filter(m => m !== null).length;
+            if (graded < total) { document.getElementById('reviewSummary').innerHTML = `已批改 ${graded}/${total} 项，全部批改后将计算积分。`; return; }
+            let correctCount = 0, earnedStars = 0;
+            dictRecords.forEach((rec, i) => { if (marks[i]) { correctCount++; earnedStars += rec.isSentence ? 2 : 1; } });
+            addStars(earnedStars);
+            const wrongWords = []; dictRecords.forEach((rec, i) => { if (!marks[i]) wrongWords.push(rec.word); });
+            if (wrongWords.length > 0) {
+                const existing = loadWrongItems().map(w => w.word);
+                wrongWords.filter(w => !existing.includes(w)).forEach(w => { const cur = loadWrongItems(); cur.push({ word: w }); saveWrongItems(cur); });
+            } else if (isTempUnit) { clearWrongItems(); showToast('🎉 错题已全部掌握！'); }
+            const sumHtml = `<p>✅ 正确 ${correctCount} / ${total} 项，获得 ⭐${earnedStars} 颗星！</p>${wrongWords.length ? '<p style="color:#a33;">❌ 错误项已存入错题本。</p>' : ''}<div style="display:flex;gap:10px;margin-top:8px;"><button class="btn-outline" id="backToUnits">📚 返回单元</button><button class="btn-outline" id="gotoWrongs">📝 查看错题</button></div>`;
+            document.getElementById('reviewSummary').innerHTML = sumHtml;
+            document.getElementById('backToUnits').addEventListener('click', ()=> switchView('units'));
+            document.getElementById('gotoWrongs').addEventListener('click', ()=> switchView('wrongs'));
         }
     }
 
-    function resetScoresOnly() {
-        if (dictationWords.length === 0) return;
-        dictationResults = new Array(dictationWords.length).fill(null);
-        currentIndex = 0;
-        refreshDictationUI();
+    // ========== 错题本 ==========
+    function renderWrongList() {
+        const items = loadWrongItems();
+        const list = document.getElementById('wrongList');
+        if (items.length===0) { list.innerHTML='<p style="color:#8b7355;">暂无错题</p>'; document.getElementById('redoWrongsBtn').style.display='none'; }
+        else { list.innerHTML = items.map(item=>`<div class="word-item">${item.word}</div>`).join(''); document.getElementById('redoWrongsBtn').style.display='inline-block'; }
     }
+    document.getElementById('redoWrongsBtn').addEventListener('click', ()=>{
+        const items = loadWrongItems();
+        if (items.length===0) return;
+        dictUnit = { name: '错题重练', words: items.map(i=>i.word), _temp: true };
+        dictWordIdx = 0; dictRecords = []; isTempUnit = true;
+        document.getElementById('dictationArea').style.display = 'block';
+        document.getElementById('dictResult').style.display = 'none';
+        updateProgress();
+        nextWord();
+        switchView('dictation');
+    });
 
-    // 朗读当前汉字（使用修复后的语音）
-    function speakCurrentWord() {
-        if (dictationWords.length === 0 || currentIndex >= dictationWords.length) {
-            alert("没有可朗读的汉字，请先设定听写列表");
-            return;
+    // ========== 练习场 ==========
+    const hanziData = [
+        {hanzi:'德',pinyin:'dé',words:'品德'},{hanzi:'慧',pinyin:'huì',words:'智慧'},{hanzi:'勤',pinyin:'qín',words:'勤奋'},
+        {hanzi:'奋',pinyin:'fèn',words:'奋斗'},{hanzi:'勇',pinyin:'yǒng',words:'勇敢'},{hanzi:'诚',pinyin:'chéng',words:'诚实'},
+    ];
+    let cardIdx = 0;
+    function renderPracticeMode(mode) {
+        const container = document.getElementById('practiceContent');
+        if (mode==='flashcard') {
+            const d = hanziData[cardIdx];
+            container.innerHTML = `<div style="perspective:800px;width:200px;height:200px;margin:0 auto;cursor:pointer;" id="fc"><div style="position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:0.5s;" id="fcInner"><div style="position:absolute;inset:0;backface-visibility:hidden;background:#fffefb;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:80px;border:2px solid #e8d5bb;">${d.hanzi}</div><div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);background:#fffefb;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #e8d5bb;"><span style="font-size:36px;color:#e8603a;">${d.pinyin}</span><span>${d.words}</span></div></div></div><div style="display:flex;gap:12px;justify-content:center;margin-top:10px;"><button class="btn-outline" id="prevCard">◀</button><span>${cardIdx+1}/${hanziData.length}</span><button class="btn-outline" id="nextCard">▶</button></div>`;
+            let flipped=false;
+            document.getElementById('fc').addEventListener('click',()=>{ flipped=!flipped; document.getElementById('fcInner').style.transform=flipped?'rotateY(180deg)':'none'; });
+            document.getElementById('prevCard').addEventListener('click',()=>{ cardIdx=(cardIdx-1+hanziData.length)%hanziData.length; renderPracticeMode('flashcard'); });
+            document.getElementById('nextCard').addEventListener('click',()=>{ cardIdx=(cardIdx+1)%hanziData.length; renderPracticeMode('flashcard'); });
+        } else if (mode==='trace') {
+            container.innerHTML = `<div style="width:280px;height:280px;margin:0 auto;border:3px solid #e8d5bb;border-radius:18px;overflow:hidden;"><canvas id="traceCanvas" width="300" height="300" style="width:100%;height:100%;"></canvas></div><button class="btn" id="clearTrace">🧹清除</button>`;
+            const tCanvas = document.getElementById('traceCanvas'); const tCtx = tCanvas.getContext('2d');
+            tCtx.fillStyle='rgba(200,185,165,0.45)'; tCtx.font='150px KaiTi'; tCtx.textAlign='center'; tCtx.textBaseline='middle'; tCtx.fillText(hanziData[cardIdx].hanzi,150,155);
+            let drawing=false;
+            function draw(e){ const rect=tCanvas.getBoundingClientRect(); const s=300/rect.width; const x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left; const y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top; tCtx.fillStyle='#3a5f8a'; tCtx.beginPath(); tCtx.arc(x*s,y*s,5,0,2*Math.PI); tCtx.fill(); }
+            tCanvas.addEventListener('mousedown',(e)=>{drawing=true;draw(e);}); tCanvas.addEventListener('mousemove',(e)=>{if(drawing)draw(e);}); tCanvas.addEventListener('mouseup',()=>drawing=false);
+            tCanvas.addEventListener('touchstart',(e)=>{e.preventDefault();drawing=true;draw(e);}); tCanvas.addEventListener('touchmove',(e)=>{e.preventDefault();if(drawing)draw(e);}); tCanvas.addEventListener('touchend',()=>drawing=false);
+            document.getElementById('clearTrace').addEventListener('click',()=>{ tCtx.clearRect(0,0,300,300); tCtx.fillStyle='rgba(200,185,165,0.45)'; tCtx.fillText(hanziData[cardIdx].hanzi,150,155); });
+        } else if (mode==='quiz') {
+            const d = hanziData[Math.floor(Math.random()*hanziData.length)];
+            const opts = [...new Set(hanziData.map(h=>h.pinyin))].filter(p=>p!==d.pinyin).sort(()=>Math.random()-0.5).slice(0,3);
+            opts.push(d.pinyin); opts.sort(()=>Math.random()-0.5);
+            container.innerHTML = `<div style="font-size:70px;text-align:center;">${d.hanzi}</div><p>选择正确拼音</p><div class="grid-2">${opts.map(p=>`<button class="comp-btn quiz-opt">${p}</button>`).join('')}</div><p class="feedback" id="quizFb"></p>`;
+            container.querySelectorAll('.quiz-opt').forEach(btn=>{ btn.addEventListener('click',()=>{ if(btn.textContent===d.pinyin){ addStars(3); document.getElementById('quizFb').textContent='✅ 正确！'; } else { document.getElementById('quizFb').textContent='❌ 再想想'; } setTimeout(()=>renderPracticeMode('quiz'),800); }); });
         }
-        const word = dictationWords[currentIndex];
-        if (!word) return;
-        speakWord(word);
+        document.querySelectorAll('#view-practice .nav-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelector(`#view-practice .nav-btn[data-prac="${mode}"]`).classList.add('active');
+    }
+    document.querySelectorAll('#view-practice .nav-btn').forEach(b=>b.addEventListener('click',()=>renderPracticeMode(b.dataset.prac)));
+
+    // ========== 商城 ==========
+    const shopItems = [{name:'🍟 薯片', cost:200}, {name:'🥤 饮料', cost:250}, {name:'🍦 冰淇淋', cost:350}];
+    function renderShop() {
+        const container = document.getElementById('shopItems');
+        container.innerHTML = shopItems.map(item=>`<div class="shop-item"><span style="font-size:24px;">${item.name}</span><button class="btn-outline" style="padding:6px 12px;" data-cost="${item.cost}" data-name="${item.name}">${item.cost}⭐</button></div>`).join('');
+        container.querySelectorAll('button').forEach(btn=>{ btn.addEventListener('click',()=>{ const cost=parseInt(btn.dataset.cost); if(stars>=cost){ stars-=cost; updateStars(); showToast(`兑换成功！请找家长购买${btn.dataset.name}～`); } else { showToast('星星不够哦，继续加油！'); } }); });
     }
 
-    // OCR 识别
-    async function performOCROnImages(files) {
-        if (!files || files.length === 0) {
-            ocrProgressDiv.innerText = '⚠️ 请先选择或拍摄图片';
-            return;
-        }
-        ocrProcessing = true;
-        startOcrBtn.disabled = true;
-        ocrProgressDiv.innerText = '🔄 加载中文识别模型 (首次较慢) ...';
-        let allChineseChars = [];
-        try {
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                const imageUrl = URL.createObjectURL(file);
-                ocrProgressDiv.innerText = `📄 识别第 ${i+1}/${files.length} 张图片...`;
-                const worker = await Tesseract.createWorker('chi_sim', 1, {
-                    logger: m => {
-                        if (m.status === 'recognizing text') {
-                            ocrProgressDiv.innerText = `📖 识别中 ${Math.floor(m.progress*100)}%`;
-                        }
-                    }
-                });
-                const { data: { text } } = await worker.recognize(imageUrl);
-                await worker.terminate();
-                URL.revokeObjectURL(imageUrl);
-                const chineseMatch = text.match(/[\u4e00-\u9fff]/g);
-                if (chineseMatch) {
-                    allChineseChars.push(...chineseMatch);
-                }
-            }
-            if (allChineseChars.length === 0) {
-                ocrProgressDiv.innerText = '❌ 未识别到任何汉字，请拍清晰印刷字体或手动添加';
-            } else {
-                ocrProgressDiv.innerText = `✅ 识别完成！共提取 ${allChineseChars.length} 个汉字（含重复）`;
-                rawWordsArray = allChineseChars;
-                updateEditorUI();
-            }
-        } catch (err) {
-            console.error(err);
-            ocrProgressDiv.innerText = '❌ OCR识别出错，可重试或手动录入';
-        } finally {
-            ocrProcessing = false;
-            startOcrBtn.disabled = false;
-        }
-    }
-
-    // 事件绑定
-    function initEventListeners() {
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.dataset.tab;
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                if (target === 'ocr') {
-                    ocrPanel.classList.remove('hidden');
-                    listenPanel.classList.add('hidden');
-                } else {
-                    ocrPanel.classList.add('hidden');
-                    listenPanel.classList.remove('hidden');
-                    if (dictationWords.length === 0 && rawWordsArray.length > 0) {
-                        syncDictationFromEditor();
-                    } else if (dictationWords.length === 0) {
-                        refreshDictationUI();
-                    } else {
-                        refreshDictationUI();
-                    }
-                }
-            });
-        });
-
-        startOcrBtn.addEventListener('click', () => {
-            if (imageUpload.files.length === 0) {
-                alert('请先拍照或选择图片(可多选)');
-                return;
-            }
-            performOCROnImages(imageUpload.files);
-        });
-
-        deduplicateBtn.addEventListener('click', () => {
-            const deduped = deduplicateArray(rawWordsArray);
-            rawWordsArray = deduped;
-            updateEditorUI();
-            ocrProgressDiv.innerText = '✨ 去重完成，当前汉字数: ' + rawWordsArray.length;
-        });
-
-        resetWordsBtn.addEventListener('click', () => {
-            if (confirm('重置当前列表会清空所有汉字，确定吗？')) {
-                rawWordsArray = [];
-                updateEditorUI();
-                ocrProgressDiv.innerText = '已清空列表，可重新识别或手动添加';
-            }
-        });
-
-        addEmptyWord.addEventListener('click', () => {
-            rawWordsArray.push('新');
-            updateEditorUI();
-        });
-
-        clearAllWords.addEventListener('click', () => {
-            if (confirm('彻底清空所有汉字？')) {
-                rawWordsArray = [];
-                updateEditorUI();
-            }
-        });
-
-        applyToDictation.addEventListener('click', () => {
-            if (syncDictationFromEditor()) {
-                alert(`已载入 ${dictationWords.length} 个汉字，可以切换到【开始听写】进行测试`);
-                document.querySelector('.tab[data-tab="listen"]').click();
-            } else {
-                alert('请至少保留一个有效汉字(中文)');
-            }
-        });
-
-        speakBtn.addEventListener('click', speakCurrentWord);
-        prevWordBtn.addEventListener('click', () => {
-            if (dictationWords.length === 0) return;
-            if (currentIndex > 0) {
-                currentIndex--;
-                refreshDictationUI();
-            } else {
-                alert('已经是第一个字');
-            }
-        });
-        nextWordBtn.addEventListener('click', () => {
-            if (dictationWords.length === 0) return;
-            if (currentIndex < dictationWords.length - 1) {
-                currentIndex++;
-                refreshDictationUI();
-            } else {
-                alert('已经是最后一个字');
-            }
-        });
-        markCorrectBtn.addEventListener('click', () => markCurrentResult(true));
-        markWrongBtn.addEventListener('click', () => markCurrentResult(false));
-        shuffleBtn.addEventListener('click', () => {
-            if (dictationWords.length) shuffleDictationArray();
-            else alert('听写列表为空');
-        });
-        resetOrderBtn.addEventListener('click', () => resetOrderToOriginal());
-        resetScoresBtn.addEventListener('click', () => resetScoresOnly());
-    }
-
-    function initDemoData() {
-        rawWordsArray = ['燕', '舞', '莺', '飞', '春', '眠', '晓'];
-        updateEditorUI();
-        originalOrderArray = [...rawWordsArray];
-    }
-
-    initEventListeners();
-    initDemoData();
-    dictationWords = [];
-    refreshDictationUI();
+    initUnits();
+    renderUnitList();
+    populateUnitSelect();
+    renderWrongList();
+    renderShop();
+    renderPracticeMode('flashcard');
+})();
 </script>
 </body>
 </html>
